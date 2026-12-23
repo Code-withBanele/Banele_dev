@@ -1,51 +1,229 @@
 import JG from '../assets/jg.png';
 import DailyRead from '../assets/Screenshot 2026-08-26 203851.png';
 
+export type ProjectStatus = 'Completed' | 'Concept' | 'Experiment';
+
 export interface Project {
   id: number;
+  /** URL + terminal directory name: /projects/<slug> */
+  slug: string;
   title: string;
   description: string;
+  category: string;
+  status: ProjectStatus;
+  featured?: boolean;
   technologies: string[];
   liveUrl?: string;
   githubUrl?: string;
-  image: string;
+  image?: string;
 }
 
 export const projects: Project[] = [
   {
     id: 1,
-    title: 'GitHub Repository - Portfolio Projects',
-    description: 'Collection of web development projects showcasing HTML, CSS, JavaScript, and React skills. Includes various experiments and learning projects built during my software development journey.',
+    slug: 'github-portfolio',
+    title: 'GitHub Portfolio Projects',
+    description: 'A collection of web development projects and small experiments spanning frontend technologies and learning builds.',
+    category: 'Developer tools',
+    status: 'Experiment',
     technologies: ['JavaScript', 'React', 'HTML', 'CSS', 'TypeScript'],
     githubUrl: 'https://github.com/Code-withBanele',
-    image: 'https://images.unsplash.com/photo-1649451844931-57e22fc82de3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnaXRodWIlMjByZXBvc2l0b3J5JTIwY29kZSUyMHNjcmVlbnxlbnwxfHx8fDE3NzAzNzIwNzd8MA&ixlib=rb-4.1.0&q=80&w=1080'
   },
   {
     id: 2,
+    slug: 'just-g-atm',
     title: 'Just G ATM Website',
-    description: 'Just G ATM Website is a modern and responsive React digital portfolio website for South African rapper Just G, showcasing his music, music videos, Spotify releases, biography, and artistic journey through a clean, artist-focused experience.',
+    description: 'A responsive artist website bringing music, videos, releases and biography together in one place.',
+    category: 'Business websites',
+    status: 'Completed',
     technologies: ['React', 'Tailwind CSS', 'Motion', 'TypeScript'],
     liveUrl: 'https://justg-atm.netlify.app/',
-    githubUrl: '#',
-    image: JG
+    image: JG,
   },
   {
     id: 3,
+    slug: 'dailyread',
     title: 'DailyRead Blog',
-    description: 'A modern editorial website built with React, designed for simple and accessible access to quality articles across different categories. Featuring a clean, minimalistic interface with a modern edge, the platform keeps the focus on content and an effortless reading experience.',
+    description: 'An editorial website that helps readers browse articles across categories through a clean, content-first interface.',
+    category: 'Digital publishing',
+    status: 'Completed',
+    featured: true,
     technologies: ['React', 'TypeScript', 'Tailwind CSS'],
     liveUrl: 'https://dailyreadza.netlify.app/',
-    githubUrl: '#',
-    image: DailyRead
+    image: DailyRead,
   },
-   {
+  {
     id: 4,
-    title: 'NEWS SOUTH AFRICA',
-    description: 'A modern editorial website built with React, a WORDPRESS backend, and Tailwind CSS, Utilizing the WordPress REST API to fetch and display news articles in a clean and user-friendly interface, the project also makes use of vercel functions like user authentication, analytics and server side rendering.',
+    slug: 'news-south-africa',
+    title: 'News South Africa',
+    description: 'A news publishing website using a WordPress content backend and REST API to bring articles into a responsive reader experience.',
+    category: 'Digital publishing',
+    status: 'Completed',
     technologies: ['React', 'TypeScript', 'Tailwind CSS', 'WordPress REST API'],
     liveUrl: 'https://newssa.co.za',
-    githubUrl: '#',
     image: 'https://www.newssa.co.za/assets/23028179d84c8ac263f16970552b2d9e23bb08f9-wWf8SSeZ.png',
   },
-
+  {
+    id: 5,
+    slug: 'african-inheritance-news-network',
+    title: 'African Inheritance News Network',
+    description: 'A news publishing website focused on making African stories accessible through a public editorial platform.',
+    category: 'Digital publishing',
+    status: 'Completed',
+    technologies: [],
+    liveUrl: 'https://african-inheritence-news-network-vz-seven.vercel.app/',
+  },
+  {
+    id: 6,
+    slug: 'camel-gold-storefront-prototype',
+    title: 'Camel Gold Storefront Prototype',
+    description: 'A storefront prototype exploring how an African fashion label could present products and guide shoppers through a focused online catalogue.',
+    category: 'E-commerce',
+    status: 'Experiment',
+    technologies: [],
+  },
+  {
+    id: 7,
+    slug: 'premium-hospitality-website',
+    title: 'Premium Hospitality Website',
+    description: 'A concept for an accommodation website that brings rooms, amenities and enquiry paths together for guests planning a stay.',
+    category: 'Business websites',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 8,
+    slug: 'beauty-and-wellness-website',
+    title: 'Beauty & Wellness Website',
+    description: 'A service-led website concept to help a wellness business explain treatments, share practical information and receive enquiries.',
+    category: 'Business websites',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 9,
+    slug: 'professional-services-website',
+    title: 'Professional Services Website',
+    description: 'A clear online presence concept for professional firms to explain their services and make it easy for prospective clients to get in touch.',
+    category: 'Business websites',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 10,
+    slug: 'construction-company-website',
+    title: 'Construction & Civil Engineering Website',
+    description: 'A company website concept for presenting areas of work, project information and contact details in a structured way.',
+    category: 'Business websites',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 11,
+    slug: 'personal-cloud-storage',
+    title: 'Personal Cloud Storage',
+    description: 'A product concept for organising personal files in one place, with a simple interface for browsing and managing stored content.',
+    category: 'Digital platforms',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 12,
+    slug: 'business-management-dashboard',
+    title: 'Business Management Dashboard',
+    description: 'A dashboard concept that brings everyday business information into a single workspace for easier review and follow-up.',
+    category: 'Digital platforms',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 13,
+    slug: 'customer-relationship-platform',
+    title: 'Customer Relationship Platform',
+    description: 'A CRM concept for keeping customer records, conversations and next steps organised in one place.',
+    category: 'Digital platforms',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 14,
+    slug: 'booking-and-appointments',
+    title: 'Booking & Appointment Management',
+    description: 'A booking system concept for showing availability and helping service businesses organise appointment requests.',
+    category: 'Digital platforms',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 15,
+    slug: 'publisher-content-platform',
+    title: 'Publisher Content Platform',
+    description: 'A content management concept for digital publishers to organise stories and manage a consistent publishing workflow.',
+    category: 'Digital platforms',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 16,
+    slug: 'ai-lead-generation',
+    title: 'AI Lead Generation Platform',
+    description: 'A product concept exploring how business information could be organised to help teams identify and review potential leads.',
+    category: 'Automation & AI',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 17,
+    slug: 'lead-qualification-follow-up',
+    title: 'Lead Qualification & Follow-up',
+    description: 'An automation concept for sorting incoming enquiries and helping teams keep track of their follow-up steps.',
+    category: 'Automation & AI',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 18,
+    slug: 'workflow-automation-dashboard',
+    title: 'Workflow Automation Dashboard',
+    description: 'A dashboard concept for mapping repeatable business tasks and reviewing their progress from one workspace.',
+    category: 'Automation & AI',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 19,
+    slug: 'ai-content-generation',
+    title: 'AI Content Studio',
+    description: 'A content tool concept exploring how teams could draft and organise material for their publishing workflow.',
+    category: 'Automation & AI',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 20,
+    slug: 'multi-product-store',
+    title: 'Multi-product Online Store',
+    description: 'A flexible storefront concept for browsing a larger product range through clear categories and product detail pages.',
+    category: 'E-commerce',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 21,
+    slug: 'catalogue-inventory-platform',
+    title: 'Product Catalogue & Inventory',
+    description: 'A commerce platform concept for keeping product information and stock records organised alongside a customer-facing catalogue.',
+    category: 'E-commerce',
+    status: 'Concept',
+    technologies: [],
+  },
+  {
+    id: 22,
+    slug: 'sweet-subway-ordering',
+    title: 'Sweet Subway Ordering Platform',
+    description: 'An online ordering concept exploring how customers could browse a menu, customise an order and continue to payment.',
+    category: 'E-commerce',
+    status: 'Concept',
+    technologies: [],
+  },
 ];

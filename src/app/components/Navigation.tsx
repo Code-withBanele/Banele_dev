@@ -1,28 +1,28 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, TerminalSquare } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../../lib/gsap';
+import { Link, navigate } from '../../lib/router';
 
 interface NavigationProps {
-  currentPage: 'home' | 'resume' | 'projects' | 'contact';
-  onNavigate: (page: 'home' | 'resume' | 'projects' | 'contact') => void;
+  /** Current URL path */
+  path: string;
 }
 
-export default function Navigation({ currentPage, onNavigate }: NavigationProps) {
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/core-dump', label: 'Core Dump' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/contact', label: 'Contact' },
+] as const;
+
+function isActive(path: string, href: string) {
+  return href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+}
+
+export default function Navigation({ path }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const bar = useRef<HTMLElement>(null);
-
-  const links = [
-    { id: 'home', label: 'Home' },
-    { id: 'resume', label: 'Resume' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'contact', label: 'Contact' },
-  ] as const;
-
-  const handleNavigate = (page: typeof links[number]['id']) => {
-    onNavigate(page);
-    setIsOpen(false);
-  };
 
   useLayoutEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -39,7 +39,7 @@ export default function Navigation({ currentPage, onNavigate }: NavigationProps)
     return () => ctx.revert();
   }, []);
 
-    return (
+  return (
     <header className="fixed top-5 inset-x-0 z-[1500] flex flex-col items-center px-6 pointer-events-none">
       <nav
         ref={bar}
@@ -51,31 +51,42 @@ export default function Navigation({ currentPage, onNavigate }: NavigationProps)
       >
         <div className="page-container px-[var(--page-pad)]">
           <div className="flex justify-between items-center h-[4.5rem]">
-            <button
-              type="button"
-              onClick={() => handleNavigate('home')}
+            <Link
+              href="/"
+              onClick={() => setIsOpen(false)}
               className="font-display text-xl tracking-[0.28em] text-[var(--offwhite)] hover:text-white transition-colors"
               aria-label="Go to home"
             >
               Banele.dev
-            </button>
+            </Link>
 
-            <div className="hidden md:flex items-center gap-10">
-              {links.map((link) => (
-                <button
-                  key={link.id}
-                  type="button"
-                  onClick={() => handleNavigate(link.id)}
-                  className={`relative font-display text-base tracking-[0.22em] uppercase transition-colors ${
-                    currentPage === link.id
-                      ? 'text-[var(--brand-hot)]'
-                      : 'text-[#c8c8d0] hover:text-white'
-                  }`}
-                >
-                  {link.label}
-                  {currentPage === link.id && <span className="nav-underline" />}
-                </button>
-              ))}
+            <div className="hidden md:flex items-center gap-8">
+              {links.map((link) => {
+                const active = isActive(path, link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative font-display text-base tracking-[0.22em] uppercase transition-colors ${
+                      active ? 'text-[var(--brand-hot)]' : 'text-[#c8c8d0] hover:text-white'
+                    }`}
+                  >
+                    {link.label}
+                    {active && <span className="nav-underline" />}
+                  </Link>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => navigate('/terminal')}
+                className="inline-flex items-center gap-2 font-code text-xs text-[#c8c8d0] border border-white/10 rounded-md px-2.5 py-1.5 hover:text-white hover:border-white/30 transition-colors"
+                aria-label="Open terminal"
+                title="Open terminal (press `)"
+              >
+                <TerminalSquare size={14} />
+                <kbd className="font-code">`</kbd>
+              </button>
             </div>
 
             <button
@@ -93,17 +104,27 @@ export default function Navigation({ currentPage, onNavigate }: NavigationProps)
             <div className="md:hidden border-t border-white/[0.06] pb-5">
               <div className="flex flex-col gap-1 pt-3">
                 {links.map((link) => (
-                  <button
-                    key={link.id}
-                    type="button"
-                    onClick={() => handleNavigate(link.id)}
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsOpen(false)}
                     className={`font-display text-left px-1 py-3 tracking-[0.18em] uppercase ${
-                      currentPage === link.id ? 'text-[var(--brand-hot)]' : 'text-[#d0d0d6]'
+                      isActive(path, link.href) ? 'text-[var(--brand-hot)]' : 'text-[#d0d0d6]'
                     }`}
                   >
                     {link.label}
-                  </button>
+                  </Link>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    navigate('/terminal');
+                  }}
+                  className="flex items-center gap-2 font-code text-left px-1 py-3 text-[#d0d0d6]"
+                >
+                  <TerminalSquare size={16} /> Terminal
+                </button>
               </div>
             </div>
           )}

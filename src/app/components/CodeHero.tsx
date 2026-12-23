@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../../lib/gsap';
+import astronautsMoon from '../../assets/astronauts-moon.webp';
 
 interface CodeHeroProps {
   onStartProject: () => void;
@@ -134,25 +135,40 @@ export default function CodeHero({ onStartProject }: CodeHeroProps) {
           ))}
         </div>
 
-        <div ref={liveLayer} className="relative z-10">
-          <p className="section-kicker mb-4">East London · South Africa</p>
-          <h1 className="font-display text-[clamp(2.6rem,7.5vw,5.25rem)] leading-[0.9] tracking-[0.04em] text-[var(--offwhite)]">
-            Banele.dev
-          </h1>
-          <p className="mt-4 font-display text-xl sm:text-2xl tracking-[0.08em] text-[var(--brand-hot)]">
-            Digital infrastructure for Africa’s next generation of businesses.
-          </p>
-          <p className="section-copy mt-6 max-w-xl">
-            Websites, platforms and digital systems built to help organisations grow and own their digital presence.
-          </p>
-          <div className="mt-9 flex flex-col sm:flex-row gap-3 sm:gap-4">
-            <a href="#projects" className="btn-primary">
-              View Projects
-              <ArrowRight size={16} />
-            </a>
-            <button type="button" onClick={onStartProject} className="btn-ghost">
-              Get in Touch
-            </button>
+        <div ref={liveLayer} className="relative z-10 w-full">
+          <div className="relative mx-auto w-full max-w-[72rem]">
+            <img
+              src={astronautsMoon}
+              alt="Three banele.dev astronauts standing before the moon, with the Think, Design, Build philosophy and a message about digital infrastructure for Africa’s next generation of businesses"
+              fetchPriority="high"
+              decoding="async"
+              className="block h-auto w-full"
+              style={{ maskImage: 'radial-gradient(ellipse 94% 110% at center, #000 76%, transparent 100%)' }}
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[var(--void)]/90 via-transparent to-transparent" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-[var(--void)]/95 via-[var(--void)]/35 to-transparent" aria-hidden="true" />
+            <h1 className="absolute bottom-[7%] right-[5%] z-10 max-w-[55%] text-right font-display text-[clamp(2.5rem,8vw,7rem)] leading-[0.9] tracking-[0.035em] text-white [text-shadow:0_3px_24px_rgba(0,0,0,0.8)]">
+              Banele.dev
+            </h1>
+          </div>
+
+          <div className="mx-auto mt-5 w-full max-w-[72rem] px-1 sm:mt-7 sm:px-3">
+            <p className="section-kicker mb-3 text-sm tracking-[0.2em] text-[var(--mist)] sm:text-base">East London · South Africa</p>
+            <p className="font-display text-xl font-semibold tracking-[0.07em] text-[#f05a67] sm:text-2xl">
+              Digital infrastructure for Africa’s next generation of businesses.
+            </p>
+            <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--mist)] sm:text-lg sm:leading-8">
+              Websites, e-commerce platforms and digital systems built to help organisations grow and own their digital presence.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:gap-4">
+              <a href="#packages" className="btn-primary">
+                View Packages
+                <ArrowRight size={16} />
+              </a>
+              <button type="button" onClick={onStartProject} className="btn-ghost">
+                Get in Touch
+              </button>
+            </div>
           </div>
         </div>
       </div>

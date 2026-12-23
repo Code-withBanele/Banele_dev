@@ -1,17 +1,14 @@
-import { Github, Facebook, Instagram, ArrowRight } from 'lucide-react';
+import { Github, Facebook, Instagram } from 'lucide-react';
 import CodeHero from './CodeHero';
-import ProjectCard from './ProjectCard';
 import Reveal from './Reveal';
-import { projects } from '../../data/projects';
+import Terminal from './Terminal';
+import { navigate } from '../../lib/router';
 import { contactConfig } from '../../data/contact';
+import PackagesSection from './PackagesSection';
 
-export default function HomePage({
-  onStartProject,
-  onViewProjects,
-}: {
-  onStartProject: () => void;
-  onViewProjects: () => void;
-}) {
+export default function HomePage() {
+  const onStartProject = () => navigate('/contact');
+
   const socialLinks = [
     { name: 'GitHub', url: 'https://github.com/Code-withBanele', icon: Github },
     { name: 'Facebook', url: 'https://www.facebook.com/DiPSAWCEZA', icon: Facebook },
@@ -52,8 +49,6 @@ export default function HomePage({
     },
   ];
 
-  const featuredProjects = projects.slice(0, 2);
-
   return (
     <main className="page-shell relative overflow-hidden">
       <div className="page-container">
@@ -77,33 +72,21 @@ export default function HomePage({
           ))}
         </div>
 
-        <section id="projects" className="mb-[var(--section-y)] scroll-mt-28">
-          <Reveal className="mb-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+        <section id="terminal" aria-labelledby="terminal-heading" className="mb-[var(--section-y)] scroll-mt-28">
+          <Reveal className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
-              <p className="section-kicker">Selected work</p>
-              <h2 className="section-title">Projects built in public</h2>
+              <p className="section-kicker">Explore</p>
+              <h2 id="terminal-heading" className="font-display text-2xl sm:text-3xl tracking-[0.06em] text-[var(--offwhite)]">
+                Explore my work through the terminal
+              </h2>
             </div>
-            <p className="section-copy lg:text-right">
-              A selection of recent work showcasing my approach to web development, design, and problem-solving.
+            <p className="font-code text-xs text-[var(--silver)]">
+              try <span className="text-[var(--brand-hot)]">cd core-dump</span>
+              <span className="hidden md:inline"> · press <kbd className="text-[var(--mist)]">`</kbd> for full screen</span>
             </p>
           </Reveal>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
-            {featuredProjects.map((project, index) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                index={index}
-                variant="featured"
-              />
-            ))}
-          </div>
-
-          <Reveal className="pt-2">
-            <button type="button" onClick={onViewProjects} className="inline-flex items-center gap-2 text-sm tracking-[0.16em] uppercase text-[var(--mist)] hover:text-white transition-colors">
-              View all projects
-              <ArrowRight size={16} />
-            </button>
+          <Reveal>
+            <Terminal />
           </Reveal>
         </section>
 
@@ -123,6 +106,8 @@ export default function HomePage({
             </div>
           </Reveal>
         </section>
+
+        <PackagesSection />
 
         <section className="mb-[var(--section-y)] border-t border-white/[0.08] pt-16">
           <Reveal>
