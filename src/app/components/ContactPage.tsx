@@ -3,6 +3,16 @@ import { Mail, MapPin, Phone, Send, CheckCircle, XCircle, ArrowUpRight } from 'l
 import { SkeletonHeading, SkeletonParagraph } from '../../components/SkeletonLoader';
 import { contactConfig, getWhatsAppHref } from '../../data/contact';
 import Reveal from './Reveal';
+import {
+  captureAttribution,
+  createSubmissionGuard,
+  createUuid,
+  getSubmissionFingerprint,
+  submitContactLead,
+  validateContactForm,
+  type ContactFormData,
+  type LeadAttribution,
+} from '../../lib/contactLead';
 
 interface ContactPageProps {
   isLoading?: boolean;
@@ -32,7 +42,7 @@ function ContactInfo({ icon: Icon, title, value }: { icon: any; title: string; v
 }
 
 export default function ContactPage({ isLoading = false }: ContactPageProps) {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ContactFormData>({
     name: '',
     email: '',
     company: '',
@@ -41,11 +51,19 @@ export default function ContactPage({ isLoading = false }: ContactPageProps) {
     budget: '',
     message: ''
   });
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'validating' | 'submitting' | 'submitted' | 'failed'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [leadId, setLeadId] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const submissionGuard = useRef(createSubmissionGuard());
+  const submissionAttempt = useRef<{
+    fingerprint: string;
+    idempotencyKey: string;
+    attribution: LeadAttribution;
+  } | null>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
   const whatsappHref = getWhatsAppHref();
@@ -89,30 +107,63 @@ const handleSubmit = async (e: FormEvent) => {
 
   if (honeypot) return;
 
+  const normalized = {
+    ...formData,
+    name: formData.name.trim(),
+    email: formData.email.trim(),
+    company: formData.company.trim(),
+    projectType: formData.projectType.trim(),
+    timeline: formData.timeline.trim(),
+    budget: formData.budget.trim(),
+    message: formData.message.trim(),
+  };
+  setFormData(normalized);
+  setSubmitStatus('validating');
+  setErrorMessage('');
+
+  const errors = validateContactForm(normalized);
+  setFieldErrors(errors);
+  if (Object.keys(errors).length > 0) {
+    setSubmitStatus('failed');
+    setErrorMessage('Please correct the highlighted fields and try again.');
+    return;
+  }
+
+  if (!submissionGuard.current.begin()) return;
+
+  const fingerprint = getSubmissionFingerprint(normalized);
+  if (!submissionAttempt.current || submissionAttempt.current.fingerprint !== fingerprint) {
+    submissionAttempt.current = {
+      fingerprint,
+      idempotencyKey: createUuid(),
+      attribution: captureAttribution({
+        currentUrl: window.location.href,
+        referrer: document.referrer,
+        search: window.location.search,
+      }, new Date()),
+    };
+  }
+
   setIsSubmitting(true);
-  setSubmitStatus('idle');
+  setSubmitStatus('submitting');
   setErrorMessage('');
 
   try {
-    const message = [
-      'Hi Banele, I\'d like to discuss a web development project.',
-      '',
-      `Name: ${formData.name}`,
-      `Email: ${formData.email}`,
-      `Company / Organisation: ${formData.company || 'Not provided'}`,
-      `Project Type: ${formData.projectType || 'Not specified'}`,
-      `Timeline: ${formData.timeline || 'Not specified'}`,
-      `Budget: ${formData.budget || 'Not specified'}`,
-      '',
-      'Project Message:',
-      formData.message,
-    ].join('\n');
+    const attempt = submissionAttempt.current;
+    const result = await submitContactLead(
+      normalized,
+      attempt.attribution,
+      attempt.idempotencyKey,
+    );
 
-    const whatsappUrl = `https://wa.me/${contactConfig.whatsappNumber}?text=${encodeURIComponent(message)}`;
+    if (!result.ok) {
+      setSubmitStatus('failed');
+      setErrorMessage(result.message);
+      return;
+    }
 
-    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-
-    setSubmitStatus('success');
+    setSubmitStatus('submitted');
+    setLeadId(result.leadId ?? '');
     setFormData({
       name: '',
       email: '',
@@ -122,23 +173,31 @@ const handleSubmit = async (e: FormEvent) => {
       budget: '',
       message: '',
     });
-
-    setTimeout(() => {
-      setSubmitStatus('idle');
-    }, 5000);
+    submissionAttempt.current = null;
+    setFieldErrors({});
   } catch {
-    setSubmitStatus('error');
-    setErrorMessage('Something went wrong while opening WhatsApp. Please try again.');
+    setSubmitStatus('failed');
+    setErrorMessage('Unable to submit your inquiry right now. Please try again or use WhatsApp.');
   } finally {
+    submissionGuard.current.end();
     setIsSubmitting(false);
   }
 };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
+    const name = e.target.name;
+    setFormData((current) => ({ ...current, [name]: e.target.value }));
+    setFieldErrors((current) => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
     });
+    if (submitStatus === 'failed' || submitStatus === 'submitted') {
+      setSubmitStatus('idle');
+      setErrorMessage('');
+      setLeadId('');
+    }
   };
 
   const fieldFocus = (name: string) =>
@@ -199,7 +258,7 @@ const handleSubmit = async (e: FormEvent) => {
               aria-hidden="true"
               className="hidden"
             />
-            {submitStatus === 'success' && (
+            {submitStatus === 'submitted' && (
               <div
                 role="status"
                 aria-live="polite"
@@ -208,11 +267,12 @@ const handleSubmit = async (e: FormEvent) => {
                 <CheckCircle className="text-emerald-400 flex-shrink-0" size={20} />
                 <p className="text-sm text-emerald-100">
                   Inquiry received. Thanks for reaching out. I'll review your project details and get back to you.
+                  {leadId ? ` Reference: ${leadId}` : ''}
                 </p>
               </div>
             )}
 
-            {submitStatus === 'error' && (
+            {submitStatus === 'failed' && (
               <div
                 role="alert"
                 aria-live="assertive"
@@ -235,10 +295,14 @@ const handleSubmit = async (e: FormEvent) => {
                   onFocus={() => setFocusedField('name')}
                   onBlur={() => setFocusedField(null)}
                   required
+                  maxLength={100}
                   disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'name-error' : undefined}
                   className="field"
                   style={fieldFocus('name')}
                 />
+                {fieldErrors.name && <p id="name-error" role="alert" className="mt-2 text-sm text-red-300">{fieldErrors.name}</p>}
               </div>
 
               <div>
@@ -252,10 +316,14 @@ const handleSubmit = async (e: FormEvent) => {
                   onFocus={() => setFocusedField('email')}
                   onBlur={() => setFocusedField(null)}
                   required
+                  maxLength={254}
                   disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                   className="field"
                   style={fieldFocus('email')}
                 />
+                {fieldErrors.email && <p id="email-error" role="alert" className="mt-2 text-sm text-red-300">{fieldErrors.email}</p>}
               </div>
             </div>
 
@@ -267,6 +335,7 @@ const handleSubmit = async (e: FormEvent) => {
                 name="company"
                 value={formData.company}
                 onChange={handleChange}
+                maxLength={150}
                 disabled={isSubmitting}
                 className="field"
               />
@@ -337,11 +406,17 @@ const handleSubmit = async (e: FormEvent) => {
                 onFocus={() => setFocusedField('message')}
                 onBlur={() => setFocusedField(null)}
                 required
+                maxLength={3000}
                 disabled={isSubmitting}
                 rows={6}
+                aria-invalid={Boolean(fieldErrors.message)}
+                aria-describedby={fieldErrors.message ? 'message-error' : 'message-limit'}
                 className="field resize-none"
                 style={fieldFocus('message')}
               />
+              {fieldErrors.message
+                ? <p id="message-error" role="alert" className="mt-2 text-sm text-red-300">{fieldErrors.message}</p>
+                : <p id="message-limit" className="mt-2 text-xs text-[var(--silver)]">{formData.message.length}/3000 characters</p>}
             </div>
 
             <button
@@ -349,7 +424,11 @@ const handleSubmit = async (e: FormEvent) => {
               disabled={isSubmitting}
               className="btn-primary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSubmitting ? 'Sending...' : (
+              {submitStatus === 'validating'
+                ? 'Validating...'
+                : submitStatus === 'submitting'
+                  ? 'Submitting...'
+                  : (
                 <>
                   <Send size={16} />
                   Send Message
